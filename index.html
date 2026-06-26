@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Con Yêu FPT – Phụ huynh</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 14px; background: #f0f2f5; display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; background: #1e3a8a; color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+  .logo-area { padding: 16px 16px 8px; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .logo-box { width: 44px; height: 28px; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #e8380d; letter-spacing: -1px; }
+  .sidebar-sub { font-size: 11px; color: rgba(255,255,255,.5); padding: 8px 16px 12px; line-height: 1.4; }
+  .nav-item { padding: 10px 16px; cursor: pointer; color: rgba(255,255,255,.7); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,.18); color: #fff; font-weight: bold; }
+  .sidebar-help { margin-top: auto; padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.1); font-size: 11px; color: rgba(255,255,255,.45); }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid #ddd; padding: 0 18px; height: 50px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .ava { width: 32px; height: 32px; border-radius: 50%; background: #c7d2fe; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; color: #3730a3; }
+  .username { font-weight: bold; font-size: 13px; }
+  .userdept { font-size: 11px; color: #888; }
+  .link-btn { border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 10px; font-size: 12px; color: #333; cursor: pointer; margin-left: 12px; display: flex; align-items: center; gap: 4px; background: #fff; }
+  .notif { position: relative; cursor: pointer; }
+  .notif-dot { position: absolute; top: -3px; right: -3px; width: 15px; height: 15px; background: red; border-radius: 50%; font-size: 9px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 16px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .stat .lbl { font-size: 10px; font-weight: bold; color: #999; letter-spacing: .5px; }
+  .stat .num { font-size: 28px; font-weight: bold; color: #111; margin-top: 2px; }
+  .stat .num.green { color: #16a34a; }
+  .stat .num.red { color: #dc2626; }
+  .stat-ico { font-size: 26px; }
+  .cta { background: #2563eb; border-radius: 6px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; cursor: pointer; }
+  .cta-text { color: #fff; font-size: 13px; font-weight: bold; }
+  .cta-sub { color: rgba(255,255,255,.75); font-size: 11px; margin-top: 2px; }
+  .cta-btn-w { background: #fff; color: #2563eb; border-radius: 4px; padding: 5px 12px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .twocol { display: grid; grid-template-columns: 1fr 300px; gap: 12px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+  .card-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-title { font-size: 13px; font-weight: bold; color: #111; }
+  .add-btn { background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { font-size: 10px; font-weight: bold; color: #999; letter-spacing: .4px; padding: 0 0 6px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+  td { padding: 9px 0; border-bottom: 1px solid #f7f7f7; color: #374151; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .b { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; }
+  .b-blue { background: #eff6ff; color: #1d4ed8; }
+  .b-green { background: #f0fdf4; color: #15803d; }
+  .b-red { background: #fff1f2; color: #dc2626; }
+  .b-amb { background: #fffbeb; color: #b45309; }
+  .status { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 99px; font-size: 11px; }
+  .s-ok { background: #f0fdf4; color: #15803d; }
+  .s-rej { background: #fff1f2; color: #dc2626; }
+  .act { display: flex; gap: 6px; }
+  .viewall { font-size: 11px; color: #2563eb; cursor: pointer; }
+  .irow { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 9px; }
+  .iico { width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .ilbl { font-size: 9px; font-weight: bold; color: #999; letter-spacing: .3px; text-transform: uppercase; }
+  .ival { font-size: 12px; color: #374151; margin-top: 1px; }
+
+  /* OVERLAY */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50; align-items: center; justify-content: center; }
+  .overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 10px; padding: 24px; width: 440px; position: relative; max-height: 90vh; overflow-y: auto; }
+  .mclose { position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #f97316; color: #f97316; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; font-weight: bold; background: #fff; }
+  .mtitle { font-size: 15px; font-weight: bold; margin-bottom: 16px; }
+  .fg { margin-bottom: 12px; }
+  .flbl { font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; }
+  .req { color: red; }
+  .finput { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none; }
+  .finput:focus { border-color: #2563eb; }
+  .gbtn { border: 1.5px solid #d1d5db; border-radius: 6px; padding: 8px; text-align: center; cursor: pointer; font-size: 13px; flex: 1; }
+  .gbtn.sel { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+  .mfooter { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .bcn { border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 7px 16px; cursor: pointer; font-size: 13px; }
+  .bpri { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 7px 16px; cursor: pointer; font-size: 13px; }
+
+  /* Link modal */
+  .lmodal { background: linear-gradient(135deg, #fb923c, #2563eb); border-radius: 14px; padding: 20px; width: 400px; }
+  .linner { background: #fff; border-radius: 8px; padding: 18px; margin-top: 14px; }
+  .lemail { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 9px 12px; font-size: 13px; outline: none; }
+  .lbtn { width: 100%; background: linear-gradient(90deg, #fb923c, #2563eb); color: #fff; border: none; border-radius: 6px; padding: 11px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  .lor { text-align: center; font-size: 12px; color: #999; margin: 10px 0; }
+  .lskip { width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; font-size: 12px; cursor: pointer; background: #fff; color: #333; }
+  .lno { text-align: center; font-size: 11px; color: #999; margin-top: 8px; cursor: pointer; }
+
+  /* Register modal */
+  .rmodal { background: #fff; border-radius: 10px; padding: 24px; width: 560px; position: relative; max-height: 90vh; overflow-y: auto; }
+  .step-num { background: #2563eb; color: #fff; border-radius: 4px; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; margin-right: 6px; }
+  .upload-box { border: 2px dashed #d1d5db; border-radius: 8px; padding: 28px 16px; text-align: center; background: #f9fafb; cursor: pointer; }
+  .child-ava { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: bold; margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-box">FPT</div>
+  </div>
+  <div class="sidebar-sub">Hệ thống đăng ký học sinh giỏi</div>
+  <div class="nav-item active">🏠 Tổng quan</div>
+  <div class="nav-item">👤 Cập nhật hồ sơ</div>
+  <div class="nav-item" onclick="show('child')">👨‍👩‍👧 Khai báo con</div>
+  <div class="nav-item" onclick="show('reg')">⭐ Đăng ký khen thưởng</div>
+  <div class="nav-item">🕐 Lịch sử đăng ký</div>
+  <div class="nav-item">⚙️ Sang TRANG ADMIN</div>
+  <div class="sidebar-help">
+    <strong>CẦN HỖ TRỢ?</strong><br>
+    Vui lòng liên hệ cán bộ phụ trách của đơn vị.
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="user-info">
+      <div class="ava">PH</div>
+      <div>
+        <div class="username">Phụ huynh FPT</div>
+        <div class="userdept">FE – FU – FU ĐN</div>
+      </div>
+      <button class="link-btn" onclick="show('link')">🔗 Liên kết Vợ/Chồng</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="notif">
+        <span style="font-size:20px;color:#666">🔔</span>
+        <div class="notif-dot">5</div>
+      </div>
+      <span style="font-size:20px;color:#aaa;cursor:pointer">🚪</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div><div class="lbl">CHỜ DUYỆT</div><div class="num">0</div></div>
+        <div class="stat-ico">🕐</div>
+      </div>
+      <div class="stat">
+        <div><div class="lbl">ĐÃ DUYỆT</div><div class="num green">1</div></div>
+        <div class="stat-ico">✅</div>
+      </div>
+      <div class="stat">
+        <div><div class="lbl">TỪ CHỐI / CẦN SỬA</div><div class="num red">1</div></div>
+        <div class="stat-ico">❌</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta" onclick="show('reg')">
+      <div>
+        <div class="cta-text">⭐ Đăng ký khen thưởng</div>
+        <div class="cta-sub">Tạo đăng ký mới</div>
+      </div>
+      <div class="cta-btn-w">+ Đăng ký</div>
+    </div>
+
+    <!-- Two col -->
+    <div class="twocol">
+      <div>
+        <!-- Danh sách con -->
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">
+              👨‍👩‍👧 Danh sách con đã khai báo
+              &nbsp;<span style="background:#2563eb;color:#fff;border-radius:99px;font-size:10px;padding:1px 6px;font-weight:bold">1</span>
+            </div>
+            <button class="add-btn" onclick="show('child')">+ Thêm con</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>HỌ VÀ TÊN</th><th>NGÀY SINH</th><th>GIỚI TÍNH</th><th>THAO TÁC</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="child-ava">A</span>Nguyễn Văn A</td>
+                <td>01/01/2015</td>
+                <td><span class="b b-blue">Nam</span></td>
+                <td>
+                  <div class="act">
+                    <span style="color:#f59e0b;cursor:pointer" onclick="show('reg')">⭐</span>
+                    <span style="color:#f59e0b;cursor:pointer">✏️</span>
+                    <span style="color:#ef4444;cursor:pointer">🗑️</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Lịch sử -->
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">🕐 Lịch sử đăng ký</div>
+            <div class="viewall">Xem tất cả →</div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>CON</th><th>LOẠI GIẢI</th><th>THÀNH TÍCH</th><th>NĂM</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Nguyễn Văn A</td>
+                <td>
+                  <div style="display:flex;flex-direction:column;gap:2px">
+                    <span class="b b-blue">Đạt giải</span>
+                    <span class="b b-amb">Văn hóa các cấp</span>
+                  </div>
+                </td>
+                <td>—</td>
+                <td>2026</td>
+                <td><span class="status s-rej">❌ Từ chối</span></td>
+                <td>
+                  <div class="act">
+                    <span style="color:#6b7280;cursor:pointer">👁️</span>
+                    <span style="color:#f59e0b;cursor:pointer">✏️</span>
+                    <span style="color:#ef4444;cursor:pointer">🗑️</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>Nguyễn Văn A</td>
+                <td><span class="b b-green">Học sinh Giỏi</span></td>
+                <td>Học sinh xuất sắc</td>
+                <td>2026</td>
+                <td><span class="status s-ok">✅ Đã phê duyệt</span></td>
+                <td><span style="color:#6b7280;cursor:pointer">👁️</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Thông tin cá nhân -->
+      <div class="card" style="margin-bottom:0;height:fit-content">
+        <div class="card-hdr" style="margin-bottom:10px">
+          <div class="card-title">ℹ️ Thông tin cá nhân</div>
+          <span style="color:#aaa;cursor:pointer;font-size:13px">✏️</span>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#f0fdf4;color:#16a34a">📧</div>
+          <div><div class="ilbl">EMAIL</div><div class="ival">phuhuynh@fpt.edu.vn</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#fdf2f8;color:#db2777">♂</div>
+          <div><div class="ilbl">GIỚI TÍNH</div><div class="ival">Nam</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#fffbeb;color:#d97706">📞</div>
+          <div><div class="ilbl">SỐ ĐIỆN THOẠI</div><div class="ival">09xx xxx xxx</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#eff6ff;color:#2563eb">🏢</div>
+          <div><div class="ilbl">CÔNG TY</div><div class="ival" style="color:#aaa;font-style:italic">—</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#f9fafb;color:#6b7280">📍</div>
+          <div><div class="ilbl">KHU VỰC</div><div class="ival" style="color:#aaa;font-style:italic">—</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#f5f3ff;color:#7c3aed">🏛️</div>
+          <div><div class="ilbl">ĐƠN VỊ / PHÒNG BAN</div><div class="ival" style="color:#aaa;font-style:italic">—</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#fef3c7;color:#92400e">👥</div>
+          <div><div class="ilbl">BỘ PHẬN</div><div class="ival" style="color:#aaa;font-style:italic">—</div></div>
+        </div>
+        <div class="irow">
+          <div class="iico" style="background:#fff1f2;color:#e11d48">🎁</div>
+          <div><div class="ilbl">KHU VỰC NHẬN QUÀ</div><div class="ival" style="color:#aaa;font-style:italic">Chưa cập nhật</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Liên kết vợ/chồng -->
+<div class="overlay" id="ov-link" onclick="bg(event,'ov-link')">
+  <div class="lmodal">
+    <div style="font-size:20px;font-weight:bold;color:#fff">💏 Vợ/Chồng cùng công tác tại FPT?</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:5px">Liên kết tài khoản để tránh đăng ký trùng suất khen thưởng</div>
+    <div class="linner">
+      <p style="font-size:13px;color:#444;line-height:1.6;margin-bottom:12px">
+        Nếu vợ/chồng bạn cũng là CBNV FPT, hãy liên kết tài khoản ngay. Hệ thống sẽ tự động đảm bảo chỉ <strong>một người đăng ký</strong> cho mỗi học sinh — người còn lại vẫn theo dõi được hồ sơ.
+      </p>
+      <label style="font-size:13px;font-weight:bold;display:block;margin-bottom:5px">Email FPT của Vợ/Chồng bạn</label>
+      <input class="lemail" placeholder="ten.ho@fpt.com.vn" />
+      <button class="lbtn">🔗 Liên kết ngay</button>
+      <div class="lor">hoặc</div>
+      <button class="lskip">🕐 Bỏ qua lần này (nhắc lại lần sau)</button>
+      <div class="lno" onclick="hide('ov-link')">Không, vợ/chồng tôi không công tác tại FPT</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Khai báo con -->
+<div class="overlay" id="ov-child" onclick="bg(event,'ov-child')">
+  <div class="modal">
+    <button class="mclose" onclick="hide('ov-child')">✕</button>
+    <div class="mtitle">Khai báo thông tin con</div>
+    <div class="fg">
+      <label class="flbl">Phụ huynh <span class="req">*</span></label>
+      <input class="finput" placeholder="-- Gõ tên hoặc email phụ huynh --" />
+      <div style="font-size:11px;color:#999;margin-top:3px">🔍 Gõ ít nhất 2 ký tự để tìm theo tên hoặc email</div>
+    </div>
+    <div class="fg">
+      <label class="flbl">Họ và tên con <span class="req">*</span></label>
+      <input class="finput" placeholder="Nhập họ và tên đầy đủ" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="fg">
+        <label class="flbl">Ngày sinh <span class="req">*</span></label>
+        <input class="finput" type="date" value="2020-06-26" />
+      </div>
+      <div class="fg">
+        <label class="flbl">Giới tính <span class="req">*</span></label>
+        <div style="display:flex;gap:6px">
+          <div class="gbtn sel" id="gm" onclick="setG('m')">♂ Nam</div>
+          <div class="gbtn" id="gf" onclick="setG('f')">♀ Nữ</div>
+        </div>
+      </div>
+    </div>
+    <div class="mfooter">
+      <button class="bcn" onclick="hide('ov-child')">Hủy bỏ</button>
+      <button class="bpri">+ Thêm mới</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Đăng ký khen thưởng -->
+<div class="overlay" id="ov-reg" onclick="bg(event,'ov-reg')">
+  <div class="rmodal">
+    <button class="mclose" onclick="hide('ov-reg')">✕</button>
+    <div class="mtitle">Đăng ký khen thưởng mới</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:12px;font-weight:bold;margin-bottom:5px">Hồ sơ minh chứng <span class="req">*</span></div>
+        <div style="font-size:11px;color:#999;margin-bottom:6px">Kéo thả hoặc bấm để chọn ảnh/PDF</div>
+        <div class="upload-box">
+          <div style="font-size:30px">☁️</div>
+          <div style="font-size:13px;font-weight:bold;margin-top:6px">Chọn hồ sơ minh chứng</div>
+          <div style="font-size:11px;color:#999;margin-top:3px">Hỗ trợ: JPG, PNG, PDF</div>
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom:10px">
+          <span class="step-num">1</span>
+          <strong style="font-size:13px">Thông tin học sinh</strong>
+        </div>
+        <div class="fg">
+          <label class="flbl">Phụ huynh <span class="req">*</span></label>
+          <input class="finput" placeholder="-- Gõ tên hoặc email --" style="font-size:12px;padding:6px 9px" />
+          <div style="font-size:10px;color:#999;margin-top:2px">🔍 Gõ ít nhất 2 ký tự</div>
+        </div>
+        <div class="fg">
+          <label class="flbl">Chọn con <span class="req">*</span></label>
+          <select class="finput" style="font-size:12px;padding:6px 9px">
+            <option>-- Chọn con --</option>
+            <option>Nguyễn Văn A</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flbl">Trường <span class="req">*</span></label>
+          <input class="finput" placeholder="Nhập tên trường học" style="font-size:12px;padding:6px 9px" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="fg">
+            <label class="flbl">Cấp học <span class="req">*</span></label>
+            <select class="finput" style="font-size:12px;padding:6px 9px">
+              <option>-- Chọn cấp --</option>
+              <option>Tiểu học</option>
+              <option>THCS</option>
+              <option>THPT</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="flbl">Năm học <span class="req">*</span></label>
+            <input class="finput" value="2026" style="font-size:13px;font-weight:bold;color:#2563eb;padding:6px 9px" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid #f0f0f0;padding-top:12px;margin-top:4px">
+      <div style="margin-bottom:10px">
+        <span class="step-num">2</span>
+        <strong style="font-size:13px">Chi tiết thành tích</strong>
+      </div>
+      <div class="fg">
+        <label class="flbl">Thành tích <span class="req">*</span></label>
+        <input class="finput" placeholder="Ví dụ: Giải nhất Toán cấp Quận" />
+      </div>
+    </div>
+    <div class="mfooter">
+      <button class="bcn" onclick="hide('ov-reg')">Hủy bỏ</button>
+      <button class="bpri">📨 Gửi đăng ký</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(id) { document.getElementById('ov-' + id).classList.add('show'); }
+  function hide(id) { document.getElementById('ov-' + id).classList.remove('show'); }
+  function bg(e, id) { if (e.target === document.getElementById('ov-' + id)) hide(id); }
+  function setG(g) {
+    document.getElementById('gm').classList.toggle('sel', g === 'm');
+    document.getElementById('gf').classList.toggle('sel', g === 'f');
+  }
+</script>
+</body>
+</html>
